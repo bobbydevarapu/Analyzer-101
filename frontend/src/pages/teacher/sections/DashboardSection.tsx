@@ -1,4 +1,4 @@
-
+import { API_BASE_URL as API_BASE } from "@/lib/api-config";
 import { useEffect, useState } from "react";
 
 import {
@@ -14,9 +14,7 @@ import {
     YAxis,
 } from "recharts";
 
-const API_BASE =
-  import.meta.env.VITE_BACKEND_URL ||
-  (typeof window !== "undefined" ? window.location.origin : "http://127.0.0.1:8000");
+
 
 type DashboardStats = {
   assignments: number;

@@ -1,3 +1,4 @@
+import { API_BASE_URL as API_BASE } from "@/lib/api-config";
 import { motion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -5,9 +6,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import AiALogo from "../components/AiALogo";
 import CanvasCursor from "../components/landing/CanvasCursor";
 
-const API_BASE =
-  import.meta.env.VITE_BACKEND_URL ||
-  "https://aia-010.up.railway.app";
+
 
 const Signup = () => {
   const navigate = useNavigate();
@@ -59,7 +58,10 @@ const Signup = () => {
         body: formData,
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => null);
+      if (!data || res.status >= 500) {
+        throw new Error("The analyzer API is unavailable. Please try again later.");
+      }
 
       if (res.ok) {
         setToast({
@@ -83,10 +85,10 @@ const Signup = () => {
           text: data.detail || "Signup failed",
         });
       }
-    } catch {
+    } catch (error) {
       setToast({
         type: "error",
-        text: "Server not reachable",
+        text: error instanceof Error ? error.message : "Unable to connect to the analyzer API",
       });
     } finally {
       setLoading(false);

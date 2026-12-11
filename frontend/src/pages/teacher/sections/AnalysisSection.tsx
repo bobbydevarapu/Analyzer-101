@@ -1,3 +1,4 @@
+import { API_BASE_URL as API_BASE } from "@/lib/api-config";
 import {
     FileJson,
     FileSpreadsheet,
@@ -10,9 +11,7 @@ import {
 import { useState } from "react";
 import { useAuth } from "../../../context/AuthContext";
 
-const API_BASE =
-  import.meta.env.VITE_BACKEND_URL ||
-  (typeof window !== "undefined" ? window.location.origin : "http://127.0.0.1:8000");
+
 
 type Props = {
   analysis: any;

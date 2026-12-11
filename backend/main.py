@@ -114,7 +114,7 @@ allowed_origins = [
     origin.strip()
     for origin in os.environ.get(
         "CORS_ORIGINS",
-        "http://localhost:5173,http://127.0.0.1:5173,http://localhost:8081,http://127.0.0.1:8081",
+        "http://localhost:5173,http://127.0.0.1:5173",
     ).split(",")
     if origin.strip()
 ]
@@ -508,7 +508,7 @@ def favicon():
 async def spa_fallback_middleware(request, call_next):
     path = request.url.path
 
-    api_prefixes = ("/submit", "/teacher", "/student", "/admin", "/auth", "/get-student", "/login", "/signup", "/docs", "/redoc", "/openapi.json")
+    api_prefixes = ("/health", "/submit", "/teacher", "/student", "/admin", "/auth", "/get-student", "/login", "/signup", "/docs", "/redoc", "/openapi.json")
     if path.startswith(api_prefixes):
         return await call_next(request)
 
@@ -524,6 +524,19 @@ async def spa_fallback_middleware(request, call_next):
 
     return await call_next(request)
 
+@app.get("/health")
+def health():
+    from .database import client
+
+    try:
+        client.admin.command("ping")
+    except Exception:
+        from fastapi.responses import JSONResponse
+
+        return JSONResponse({"status": "unavailable", "database": "unavailable"}, status_code=503)
+    return {"status": "ready", "database": "ready"}
+
+
 @app.get("/{full_path:path}")
 def frontend_spa(full_path: str = ""):
     if os.path.exists(FRONTEND_INDEX):
@@ -537,7 +550,7 @@ def frontend_spa(full_path: str = ""):
 
     return {
         "message": "Frontend not built. Run: cd frontend && npm run dev",
-        "frontend_dev_url": "http://localhost:8081"
+        "frontend_dev_url": "http://localhost:5173"
     }
 
 print("🚀 Backend Started Successfully!")

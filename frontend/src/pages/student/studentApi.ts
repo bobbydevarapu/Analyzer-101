@@ -1,3 +1,4 @@
+import { API_BASE_URL as BASE_URL } from "@/lib/api-config";
 import {
   AssignmentCard,
   JoinedLiveTest,
@@ -10,9 +11,7 @@ import {
   TestSubmitResult,
 } from "./types";
 
-const BASE_URL =
-  import.meta.env.VITE_BACKEND_URL ||
-  (typeof window !== "undefined" ? window.location.origin : "http://127.0.0.1:8000");
+
 
 function getAuthHeaders(extra: HeadersInit = {}): HeadersInit {
   const token = localStorage.getItem("authToken");

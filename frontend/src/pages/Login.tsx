@@ -1,3 +1,4 @@
+import { API_BASE_URL as API_BASE } from "@/lib/api-config";
 import { motion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -6,9 +7,7 @@ import AiALogo from "../components/AiALogo";
 import CanvasCursor from "../components/landing/CanvasCursor";
 import { useAuth } from "../context/AuthContext";
 
-const API_BASE =
-  import.meta.env.VITE_BACKEND_URL ||
-  "https://aia-010.up.railway.app";
+
 
 const Login = () => {
   const navigate = useNavigate();
@@ -53,11 +52,16 @@ const Login = () => {
         body: formData,
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => null);
+      if (!data || res.status >= 500) {
+        throw new Error("The analyzer API is unavailable. Please try again later.");
+      }
 
       if (!res.ok) {
         throw new Error(data.detail || "Invalid credentials");
       }
+
+      if (!data.token) throw new Error("The analyzer did not return a session. Please try again.");
 
       if (role === "admin") {
         localStorage.setItem("adminToken", data.token);

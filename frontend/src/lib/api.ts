@@ -1,7 +1,4 @@
-const BASE_URL =
-  import.meta.env.VITE_BACKEND_URL ||
-  "https://aia-010.up.railway.app";
-
+import { API_BASE_URL as BASE_URL } from "@/lib/api-config";
 // ========================================
 // HANDLE RESPONSE
 // ========================================

@@ -1,3 +1,4 @@
+import { API_BASE_URL as API_BASE } from "@/lib/api-config";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Archive,
@@ -70,9 +71,7 @@ type TeacherRecord = {
   approved: boolean;
 };
 
-const API_BASE =
-  import.meta.env.VITE_BACKEND_URL ||
-  (typeof window !== "undefined" ? window.location.origin : "http://127.0.0.1:8000");
+
 
 const AdminDashboard = () => (
   <AdminProvider>
