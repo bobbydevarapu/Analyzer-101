@@ -1,89 +1,37 @@
-import { motion, useScroll, useTransform } from "framer-motion";
-import { useRef } from "react";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { useRef, type PointerEvent } from "react";
+import "./footer.css";
 
 const Footer = () => {
-  const ref = useRef(null);
-
+  const ref = useRef<HTMLDivElement>(null);
+  const reducedMotion = useReducedMotion();
   const { scrollYProgress } = useScroll({
     target: ref,
-    offset: ["start end", "end start"],
+    offset: ["start end", "end end"],
   });
+  const y = useTransform(scrollYProgress, [0, 1], [25, 0]);
+  const opacity = useTransform(scrollYProgress, [0, 1], [0.65, 1]);
 
-  const scale = useTransform(scrollYProgress, [0, 1], [0.9, 1.15]);
-  const y = useTransform(scrollYProgress, [0, 1], [60, 0]);
+  function followPointer(event: PointerEvent<HTMLDivElement>) {
+    if (event.pointerType === "touch" || reducedMotion) return;
+    const panel = event.currentTarget;
+    const bounds = panel.getBoundingClientRect();
+    panel.style.setProperty("--footer-x", `${event.clientX - bounds.left}px`);
+    panel.style.setProperty("--footer-y", `${event.clientY - bounds.top}px`);
+  }
 
   return (
-    <footer className="relative border-t border-border bg-black/60 py-28 overflow-hidden">
-      {/* ===== TOP DOT FADE (FIXED) ===== */}
- <div className="absolute top-0 left-0 w-full h-40 pointer-events-none">
-  <div
-    className="
-      w-full h-full
-      bg-[radial-gradient(circle,rgba(255,170,60,0.35)_1px,transparent_1px)]
-      bg-[size:14px_14px]
-      opacity-40
-      [mask-image:linear-gradient(to_bottom,black,transparent)]
-    "
-  />
-  </div>
-
-      {/* ===== DOT LAYER (BOTTOM PREMIUM TOUCH) ===== */}
-      <div className="absolute bottom-0 left-0 w-full h-32 opacity-[0.15] pointer-events-none">
-        <div className="w-full h-full bg-[radial-gradient(circle,rgba(255,180,80,0.4)_1px,transparent_1px)] bg-[size:14px_14px]" />
+    <footer className="relative overflow-hidden border-t border-border bg-black/60 pb-10">
+      <div ref={ref} className="aia-footer-panel" onPointerMove={followPointer}>
+        <div className="aia-footer-dots" aria-hidden="true" />
+        <div className="aia-footer-pointer" aria-hidden="true" />
+        <motion.div className="aia-footer-mark" style={reducedMotion ? undefined : { y, opacity }}>
+          <span>AiA</span>
+          <span className="aia-footer-shine" aria-hidden="true">AiA</span>
+        </motion.div>
       </div>
 
-      <div className="mx-auto max-w-6xl px-6 relative z-10">
-
-        {/* ===== AiA ===== */}
-        <div ref={ref} className="flex flex-col items-center mb-28 relative">
-
-          <motion.div style={{ scale, y }} className="group relative select-none z-10">
-            <div className="relative text-[clamp(7rem,18vw,13rem)] font-black tracking-[-0.08em] leading-none">
-
-              <span className="text-white/80">AiA</span>
-
-              {/* Shine */}
-              <span className="
-                absolute inset-0
-                bg-[linear-gradient(110deg,transparent_30%,rgba(249, 233, 233, 0.45)_50%,transparent_70%)]
-                bg-[length:200%_100%]
-                bg-clip-text text-transparent
-                opacity-0 group-hover:opacity-100
-                animate-[shine_2s_linear_infinite]
-              ">
-                AiA
-              </span>
-
-            </div>
-          </motion.div>
-
-          {/* ===== WAVE (JUST BELOW TEXT — FIXED POSITION) ===== */}
-          <div className="absolute bottom-[-30px] w-full overflow-hidden opacity-25 pointer-events-none">
-            <div className="flex w-[200%] animate-waveFlow">
-
-              <svg viewBox="0 0 1440 200" className="w-full">
-                <path
-                  d="M0,100 C200,40 400,160 600,100 C800,40 1000,160 1200,100 C1300,70 1400,130 1440,100"
-                  fill="none"
-                  stroke="white"
-                  strokeWidth="1.5"
-                />
-              </svg>
-
-              <svg viewBox="0 0 1440 200" className="w-full">
-                <path
-                  d="M0,100 C200,40 400,160 600,100 C800,40 1000,160 1200,100 C1300,70 1400,130 1440,100"
-                  fill="none"
-                  stroke="white"
-                  strokeWidth="1.5"
-                />
-              </svg>
-
-            </div>
-          </div>
-
-        </div>
-
+      <div className="relative z-10 mx-auto max-w-6xl px-6">
         {/* ===== NAV ===== */}
         <div className="flex flex-col md:flex-row items-center justify-between gap-8 mb-16">
 
@@ -124,25 +72,6 @@ const Footer = () => {
 
       </div>
 
-      {/* ===== ANIMATIONS ===== */}
-      <style>{`
-        @keyframes waveFlow {
-          0% { transform: translateX(0); }
-          100% { transform: translateX(-50%); }
-        }
-
-        @keyframes shine {
-          0% { background-position: -150% 0; }
-          100% { background-position: 150% 0; }
-        }
-
-        .animate-waveFlow {
-          animation: waveFlow 12s linear infinite;
-        }
-      `}</style>
-       <div className="absolute bottom-0 left-0 w-full h-32 opacity-[0.15] pointer-events-none">
-        <div className="w-full h-full bg-[radial-gradient(circle,rgba(255,180,80,0.4)_1px,transparent_1px)] bg-[size:14px_14px]" />
-      </div>
     </footer>
   );
 };
