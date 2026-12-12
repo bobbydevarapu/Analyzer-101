@@ -15,7 +15,7 @@ export function AuthFormLayout({ title, description, children }: { title: ReactN
         <ArrowLeft size={16} aria-hidden="true" /> Home
       </Link>
     </header>
-    <section aria-labelledby="auth-title" className="relative z-10 mx-auto my-auto w-full max-w-md rounded-2xl border border-white/15 bg-background/95 p-5 shadow-2xl sm:p-8">
+    <section aria-labelledby="auth-title" className="relative z-10 mx-auto my-auto mt-5 w-full min-w-0 max-w-md sm:mt-auto rounded-2xl border border-white/15 bg-background/95 p-5 shadow-2xl sm:p-8">
       <h1 id="auth-title" className="font-display text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
       <p className="mb-5 mt-2 text-sm text-muted-foreground">{description}</p>
       {children}
@@ -41,11 +41,11 @@ export function PasswordInput({ label, ...props }: ComponentProps<"input"> & { l
   const Glyph = visible ? EyeOff : Eye;
   return <div className="grid gap-1.5">
     <label htmlFor={id} className={authLabelClass}>{label}</label>
-    <div className="relative">
-      <input {...props} id={id} type={visible ? "text" : "password"} className={`${authInputClass} pr-12`} />
+    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] items-center">
+      <input {...props} id={id} type={visible ? "text" : "password"} className={`${authInputClass} col-start-1 row-start-1 min-w-0 pr-14`} />
       <button type="button" aria-controls={id} aria-label={`${visible ? "Hide" : "Show"} ${label.toLowerCase()}`}
         onClick={() => setVisible(value => !value)}
-        className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-r-xl text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-orange-300">
+        className="z-10 col-start-1 row-start-1 mr-1 grid h-11 w-11 place-items-center justify-self-end rounded-lg text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-orange-300">
         <Glyph size={18} aria-hidden="true" />
       </button>
     </div>
