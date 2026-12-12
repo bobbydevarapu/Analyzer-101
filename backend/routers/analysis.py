@@ -14,12 +14,7 @@ from ..database import (
     users_collection,
 )
 
-from ..core.similarity import (
-    compare,
-    get_embeddings,
-)
-
-from ..core.decision import classify
+from ..core.decision import analyze_pairs
 from ..utils.email_utils import send_email
 
 router = APIRouter(
@@ -142,94 +137,18 @@ def analyze_assignment(
         for student in students
     ]
 
-    embeddings = get_embeddings(
-        texts
-    )
-
-    matrix = []
-
-    results = []
-
-    # =========================================================
-    # GENERATE MATRIX
-    # =========================================================
-
-    for i in range(len(students)):
-
-        row = []
-
-        for j in range(len(students)):
-
-            if i == j:
-
-                row.append(100)
-
-            else:
-
-                similarity = compare(
-
-                    students[i]["text"],
-                    students[j]["text"],
-
-                    embeddings[i],
-                    embeddings[j],
-                )
-
-                row.append(
-                    round(
-                        similarity["final_score"],
-                        2
-                    )
-                )
-
-        matrix.append(row)
-
-    # =========================================================
-    # DETECT VIOLATIONS
-    # =========================================================
-
-    for i in range(len(students)):
-
-        for j in range(i + 1, len(students)):
-
-            similarity = compare(
-
-                students[i]["text"],
-                students[j]["text"],
-
-                embeddings[i],
-                embeddings[j],
-            )
-
-            final = classify(
-                similarity
-            )
-
-            if final["status"] != "Normal":
-
-                results.append({
-
-                    "student1":
-                        students[i]["roll"],
-
-                    "student2":
-                        students[j]["roll"],
-
-                    "score":
-                        round(
-                            similarity["final_score"],
-                            2
-                        ),
-
-                    "status":
-                        final["status"],
-
-                    "email1":
-                        students[i]["email"],
-
-                    "email2":
-                        students[j]["email"],
-                })
+    matrix, flagged = analyze_pairs(texts)
+    results = [
+        {
+            "student1": students[i]["roll"],
+            "student2": students[j]["roll"],
+            "score": result["final_score"],
+            "status": result["status"],
+            "email1": students[i]["email"],
+            "email2": students[j]["email"],
+        }
+        for i, j, result in flagged
+    ]
 
     # =========================================================
     # STUDENT LIST

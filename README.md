@@ -64,7 +64,7 @@ npm run dev -- --port 5173 --strictPort
 
 ### Deployment
 
-Build `frontend/` with `npm run build` and publish `dist`. Set `VITE_BACKEND_URL` to the HTTPS origin of a deployed FastAPI backend at build time and configure a fallback to `index.html` for client-side routes. Redeploy the frontend after changing this value.
+For Vercel, set the Root Directory to `frontend`, build with `npm run build`, and publish `dist`. The included `vercel.json` handles direct visits to sign-in, sign-up, and dashboard pages. Set `VITE_BACKEND_URL` to the HTTPS origin of a running FastAPI backend and redeploy after changing it.
 
 The backend includes a [Dockerfile](Dockerfile) and [Render blueprint](render.yaml). FastAPI binds to the host's `PORT` and defaults to `8000`. Configure `MONGODB_URL` and the admin secrets on the host. For a separate Vercel frontend, add `https://analyzer-101.vercel.app` to the backend's `CORS_ORIGINS`. Check `/health` on the backend before testing sign-in. Set `SENDGRID_API_KEY` and a verified `FROM_EMAIL` to enable email.
 

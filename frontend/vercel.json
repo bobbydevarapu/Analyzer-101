@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    { "source": "/login", "destination": "/index.html" },
+    { "source": "/signup", "destination": "/index.html" },
+    { "source": "/student-dashboard", "destination": "/index.html" },
+    { "source": "/teacher-dashboard", "destination": "/index.html" },
+    { "source": "/admin-dashboard", "destination": "/index.html" }
+  ]
+}

@@ -27,9 +27,34 @@ def get_model():
 # =========================
 # 🔹 NEW: PRECOMPUTE EMBEDDINGS
 # =========================
+def document_chunks(text, tokenizer, max_length):
+    """Build overlapping slices within the model's token budget."""
+    tokens = tokenizer.encode(text, add_special_tokens=False, truncation=False, verbose=False)
+    window = max_length - tokenizer.num_special_tokens_to_add(pair=False) - 8
+    step = max(1, window - 32)
+    if not tokens:
+        return [""]
+    chunks = []
+    for start in range(0, len(tokens), step):
+        chunks.append(tokenizer.decode(tokens[start:start + window], clean_up_tokenization_spaces=False))
+        if start + window >= len(tokens):
+            break
+    return chunks
+
+
 def get_embeddings(texts):
-    model = get_model()
-    return model.encode(texts)
+    encoder = get_model()
+    documents = [document_chunks(text, encoder.tokenizer, encoder.max_seq_length) for text in texts]
+    if not documents:
+        return []
+    vectors = encoder.encode([chunk for chunks in documents for chunk in chunks], batch_size=16)
+    result = []
+    start = 0
+    for chunks in documents:
+        end = start + len(chunks)
+        result.append(vectors[start:end])
+        start = end
+    return result
 
 
 # =========================
@@ -37,6 +62,9 @@ def get_embeddings(texts):
 # =========================
 def tfidf_similarity(text1, text2):
     vectorizer = TfidfVectorizer()
+    analyze = vectorizer.build_analyzer()
+    if not analyze(text1) and not analyze(text2):
+        return 0.0
     vectors = vectorizer.fit_transform([text1, text2])
     score = cosine_similarity(vectors[0], vectors[1])[0][0]
     return round(score * 100, 2)
@@ -46,8 +74,10 @@ def tfidf_similarity(text1, text2):
 # 🔹 SEMANTIC (FIXED)
 # =========================
 def semantic_similarity_from_embeddings(e1, e2):
-    score = cosine_similarity([e1], [e2])[0][0]
-    return round(score * 100, 2)
+    scores = cosine_similarity(e1, e2).clip(0, 1)
+    # Balance the best local match against coverage in both directions.
+    coverage = (scores.max(axis=0).mean() + scores.max(axis=1).mean()) / 2
+    return round(float(0.6 * coverage + 0.4 * scores.max()) * 100, 2)
 
 
 # =========================

@@ -6,8 +6,7 @@ from ..database import (
     users_collection
 )
 
-from ..core.similarity import compare, get_embeddings
-from ..core.decision import classify
+from ..core.decision import analyze_pairs
 
 
 def run_analysis(
@@ -43,57 +42,18 @@ def run_analysis(
             "results": []
         }
 
-    results = []
-    matrix = []
-
-    texts = [s["text"] for s in students]
-
-    embeddings = get_embeddings(texts)
-
-    for i in range(len(students)):
-
-        row = []
-
-        for j in range(len(students)):
-
-            if i == j:
-                row.append(100.0)
-
-            else:
-                res = compare(
-                    students[i]["text"],
-                    students[j]["text"],
-                    embeddings[i],
-                    embeddings[j]
-                )
-
-                row.append(res["final_score"])
-
-        matrix.append(row)
-
-    for i in range(len(students)):
-
-        for j in range(i + 1, len(students)):
-
-            res = compare(
-                students[i]["text"],
-                students[j]["text"],
-                embeddings[i],
-                embeddings[j]
-            )
-
-            final = classify(res)
-
-            if final["status"] != "Normal":
-
-                results.append({
-                    "student1": students[i]["roll"],
-                    "student2": students[j]["roll"],
-                    "score": res["final_score"],
-                    "status": final["status"],
-                    "email1": students[i]["email"],
-                    "email2": students[j]["email"]
-                })
+    matrix, flagged = analyze_pairs([student["text"] for student in students])
+    results = [
+        {
+            "student1": students[i]["roll"],
+            "student2": students[j]["roll"],
+            "score": result["final_score"],
+            "status": result["status"],
+            "email1": students[i]["email"],
+            "email2": students[j]["email"],
+        }
+        for i, j, result in flagged
+    ]
 
     student_rolls = [s.get("roll") for s in students]
 
