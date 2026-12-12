@@ -64,7 +64,7 @@ npm run dev -- --port 5173 --strictPort
 
 ### Deployment
 
-For Vercel, set the Root Directory to `frontend`, build with `npm run build`, and publish `dist`. The included `vercel.json` handles direct visits to sign-in, sign-up, and dashboard pages. Set `VITE_BACKEND_URL` to the HTTPS origin of a running FastAPI backend and redeploy after changing it.
+For Vercel, set the Root Directory to `frontend`, build with `npm run build`, and publish `dist`. The included `vercel.json` handles direct visits to sign-in, sign-up, and dashboard pages. The public `analyzer-101.vercel.app` deployment forwards `/aia-api/` to the Railway backend via `frontend/vercel.json`. If its Railway hostname changes, update the rewrite destination before redeploying Vercel. For other standalone deployments, set `VITE_BACKEND_URL` to the HTTPS API origin at build time.
 
 The backend includes a [Dockerfile](Dockerfile) and [Render blueprint](render.yaml). FastAPI binds to the host's `PORT` and defaults to `8000`. Configure `MONGODB_URL` and the admin secrets on the host. For a separate Vercel frontend, add `https://analyzer-101.vercel.app` to the backend's `CORS_ORIGINS`. Check `/health` on the backend before testing sign-in. Set `SENDGRID_API_KEY` and a verified `FROM_EMAIL` to enable email.
 
