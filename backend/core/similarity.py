@@ -1,57 +1,21 @@
-import os
-
-os.environ["TOKENIZERS_PARALLELISM"] = "false"
+from difflib import SequenceMatcher
 
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
-from sentence_transformers import SentenceTransformer
-from nltk.util import ngrams
-from difflib import SequenceMatcher
-import torch
 
-torch.set_num_threads(1)
-
-# =========================
-# 🔹 MODEL (LAZY LOAD)
-# =========================
-model = None
-
-def get_model():
-    global model
-    if model is None:
-        print("🚀 Loading model (only once)")
-        model = SentenceTransformer('all-MiniLM-L6-v2', device='cpu')
-    return model
-
-
-# =========================
-# 🔹 NEW: PRECOMPUTE EMBEDDINGS
-# =========================
-def document_chunks(text, tokenizer, max_length):
-    """Build overlapping slices within the model's token budget."""
-    tokens = tokenizer.encode(text, add_special_tokens=False, truncation=False, verbose=False)
-    window = max_length - tokenizer.num_special_tokens_to_add(pair=False) - 8
-    step = max(1, window - 32)
-    if not tokens:
-        return [""]
-    chunks = []
-    for start in range(0, len(tokens), step):
-        chunks.append(tokenizer.decode(tokens[start:start + window], clean_up_tokenization_spaces=False))
-        if start + window >= len(tokens):
-            break
-    return chunks
+from .encoder import get_model
 
 
 def get_embeddings(texts):
-    encoder = get_model()
-    documents = [document_chunks(text, encoder.tokenizer, encoder.max_seq_length) for text in texts]
-    if not documents:
+    if not texts:
         return []
-    vectors = encoder.encode([chunk for chunks in documents for chunk in chunks], batch_size=16)
+    encoder = get_model()
+    documents = [list(encoder.chunks(text)) for text in texts]
+    vectors = encoder.encode([chunk for document in documents for chunk in document])
     result = []
     start = 0
-    for chunks in documents:
-        end = start + len(chunks)
+    for document in documents:
+        end = start + len(document)
         result.append(vectors[start:end])
         start = end
     return result
@@ -87,8 +51,8 @@ def ngram_similarity(text1, text2, n=3):
     tokens1 = text1.split()
     tokens2 = text2.split()
 
-    ngrams1 = set([" ".join(g) for g in ngrams(tokens1, n)])
-    ngrams2 = set([" ".join(g) for g in ngrams(tokens2, n)])
+    ngrams1 = set(zip(*(tokens1[i:] for i in range(n))))
+    ngrams2 = set(zip(*(tokens2[i:] for i in range(n))))
 
     if not ngrams1 or not ngrams2:
         return 0.0

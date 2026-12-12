@@ -28,6 +28,8 @@ RUN apt-get update && apt-get install -y \
 # Python env optimizations
 ENV PYTHONUNBUFFERED=1
 ENV PYTHONDONTWRITEBYTECODE=1
+ENV OPENBLAS_NUM_THREADS=1
+ENV TOKENIZERS_PARALLELISM=false
 ENV TESSERACT_CMD=/usr/bin/tesseract
 
 # Install backend dependencies
@@ -37,6 +39,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy app source
 COPY . .
+RUN python -c "from backend.core.encoder import cache_model_files; cache_model_files()"
 
 # Copy built frontend assets into the location served by FastAPI.
 COPY --from=frontend-builder /frontend/dist ./frontend/dist

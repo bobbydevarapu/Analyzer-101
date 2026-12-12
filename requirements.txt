@@ -7,9 +7,9 @@ pytesseract
 Pillow
 PyMuPDF
 scikit-learn
-sentence-transformers
-torch
-nltk
+onnxruntime>=1.20,<2
+tokenizers>=0.20,<1
+huggingface-hub>=0.30,<2
 sendgrid
 python-multipart
 python-dotenv
