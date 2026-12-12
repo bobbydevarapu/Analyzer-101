@@ -1,3 +1,3 @@
-# Welcome to your Lovable project
+# Assignment Integrity Analyzer frontend
 
-TODO: Document your project here
+See the [project README](../README.md) for local setup and deployment.
