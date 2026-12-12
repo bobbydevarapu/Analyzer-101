@@ -3,7 +3,7 @@
   "rewrites": [
     {
       "source": "/aia-api/:path*",
-      "destination": "https://analyzer-101.up.railway.app/:path*"
+      "destination": "https://analyzer-010.up.railway.app/:path*"
     },
     {
       "source": "/login",
